@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:stacked/stacked.dart';
 
@@ -9,10 +11,52 @@ enum Taskfilter { all, today, upcoming, completed }
 class DashboardViewModel extends BaseViewModel {
   List<Task> _allTasks = [];
   List<Task> get allTasks => _applySearch(_allTasks);
-
+  List<Task> get todaystask => _applySearch(_allTasks.where(_isToday).toList());
+  List<Task> get upcommingtask => _applySearch(_allTasks.where(_isUpComming).toList());
+  List<Task> get completedtakss => _applySearch(_allTasks.where((task)=>task.iscompleted).toList());
+  List<Category> categories = [
+    Category(
+      catid: 1,
+      catname: 'Personal',
+      catimage: FontAwesomeIcons.person,
+      color: Colors.red,
+    ),
+    Category(
+      catid: 2,
+      catname: 'Work',
+      catimage: FontAwesomeIcons.briefcase,
+      color: Colors.blue,
+    ),
+    Category(
+      catid: 3,
+      catname: 'Study',
+      catimage: FontAwesomeIcons.book,
+      color: Colors.green,
+    ),
+    Category(
+      catid: 4,
+      catname: 'Shopping',
+      catimage: FontAwesomeIcons.cartShopping,
+      color: Colors.purple,
+    ),
+    Category(
+      catid: 5,
+      catname: 'Bills',
+      catimage: FontAwesomeIcons.fileInvoiceDollar,
+      color: Colors.yellow,
+    ),
+  ];
   Taskfilter selectedFilter = Taskfilter.all;
   String _searchText = "";
-
+  //filtedtasks
+  List<Task> get filterdTasks {
+    switch(selectedFilter){
+      case Taskfilter.today :return todaystask;
+      case Taskfilter.upcoming :return upcommingtask;
+      case Taskfilter.completed :return completedtakss;
+      default :return allTasks;
+    }
+  }
   Future<void> init() async {
     await loadTask();
   }
@@ -40,6 +84,7 @@ class DashboardViewModel extends BaseViewModel {
   //
   Future<void> toggleCompletetask(Task task) async {
     if (task.id == null) return;
+    task.iscompleted=!task.iscompleted;
     await databaseservice.updateTask(task);
     loadTask();
   }
@@ -75,7 +120,7 @@ Future<void> deleteTask(Task task) async {
 }
   //refresh
 Future<void> refresh() async {
-    await loadTask();
+   return await loadTask();
 }
 
 // filter methosds for day wise
@@ -113,4 +158,7 @@ bool _isToday(Task task){
   int get highpriorityCount=>_allTasks.where((e){
     return e.priority.toLowerCase()=="high" && !e.iscompleted;
   }).length;
+
+
+
 }

@@ -52,6 +52,6 @@ class Task {
     date: map['date'],
     time: map['time'],
     priority: map['priority'],
-    iscompleted: map['iscompleted'],
+    iscompleted: map['iscompleted']==0?false:true,
   );
 }
